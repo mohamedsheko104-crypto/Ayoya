@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حماصة & توتا 😌🫂</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --p: #ff4d6d; --bg: radial-gradient(circle, #1a0a10 0%, #000 100%); --glass: rgba(255, 77, 109, 0.15); }
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; background: var(--bg); background-attachment: fixed; color: white; text-align: center; overflow-x: hidden; min-height: 100vh; padding-bottom: 30px; }
+
+        #loginScreen { position: fixed; inset: 0; background: #000; z-index: 10000; display: flex; align-items: center; justify-content: center; }
+        .login-card { background: var(--glass); padding: 40px 25px; border-radius: 40px; width: 90%; max-width: 360px; backdrop-filter: blur(20px); border: 1px solid rgba(255,77,109,0.3); }
+
+        .glass-box { background: var(--glass); border-radius: 25px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(15px); margin: 15px 20px; padding: 15px; }
+        .timer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
+        .t-item { background: rgba(0,0,0,0.4); border-radius: 15px; padding: 10px; border: 1px solid rgba(255,77,109,0.1); }
+        .t-item b { font-size: 1.3rem; display: block; color: var(--p); }
+
+        .music-player { display: flex; align-items: center; gap: 12px; margin: 15px 20px; text-align: right; }
+        .play-btn { width: 50px; height: 50px; background: var(--p); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+        
+        .phrase-item { background: rgba(255,255,255,0.05); margin: 10px 20px; padding: 15px; border-radius: 20px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.1); gap: 10px; }
+
+        .card { width: 92%; margin: 15px auto; border-radius: 25px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); position: relative; background: #111; }
+        .card img { width: 100%; display: block; object-fit: cover; height: 300px; }
+        .card-txt { position: absolute; bottom: 0; width: 100%; padding: 20px 10px; background: linear-gradient(transparent, #000); font-weight: bold; cursor: pointer; }
+
+        .btn-p { width: 100%; padding: 14px; background: var(--p); border: none; border-radius: 12px; color: white; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 11000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(10px); }
+        .popup { background: #1a0a10; width: 85%; max-width: 320px; padding: 30px 20px; border-radius: 35px; border: 1px solid var(--p); }
+        .overlay.active { display: flex; }
+
+        .particle { position: fixed; top: -5%; pointer-events: none; z-index: 999; animation: fall 5s linear forwards; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); opacity: 0; } }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="loginScreen">
+        <div class="login-card">
+            <div style="font-size: 4rem; margin-bottom: 5px;">❤️</div>
+            <p style="font-size: 0.85rem; opacity: 0.7;">OUR ETERNAL LOVE STORY</p>
+            <h2 id="view-names">حماصة & توتا 😌🫂</h2>
+            <input type="text" id="passIn" placeholder="ادخلي في قلبي 🌝🏩" style="width: 100%; padding: 12px; margin: 15px 0; border-radius: 12px; background: #222; border: 1px solid #444; color: white; text-align: center; outline: none;">
+            <button class="btn-p" onclick="checkPass()">دخول</button>
+        </div>
+    </div>
+
+    <div id="errorOverlay" class="overlay" onclick="hideError()">
+        <div class="popup" onclick="event.stopPropagation()">
+            <div style="font-size:4rem; margin-bottom:15px;">❌</div>
+            <p>الباسورد غلط يا روحي! 😂❤️</p>
+            <button class="btn-p" onclick="hideError()">حاولي تاني</button>
+        </div>
+    </div>
+
+    <div id="app" class="hidden">
+        <div style="margin-top: 40px;">
+            <h2>حكايتنا ❤️</h2>
+            <p>كل لحظة معاكي هي عمر جديد</p>
+            <p style="color: var(--p); font-size: 0.8rem; margin-top: 20px;">منذ أن بدأت القصة</p>
+        </div>
+
+        <div class="glass-box timer-grid">
+            <div class="t-item"><b id="y">0</b><span>سنة</span></div>
+            <div class="t-item"><b id="mo">0</b><span>شهر</span></div>
+            <div class="t-item"><b id="d">0</b><span>يوم</span></div>
+            <div class="t-item"><b id="h">0</b><span>ساعة</span></div>
+            <div class="t-item"><b id="m">0</b><span>دقيقة</span></div>
+            <div class="t-item"><b id="s">0</b><span>ثانية</span></div>
+        </div>
+
+        <div class="glass-box music-player">
+            <div class="play-btn" onclick="toggleMusic()"><i id="playIcon" class="fas fa-play"></i></div>
+            <div style="flex:1;">
+                <div style="font-weight:bold;">قصر بعيد - تامر عاشور</div>
+                <div style="font-size:0.75rem; opacity:0.6;">الأغنية اللي بتوصفنا 🎵</div>
+            </div>
+            <audio id="bgMusic" loop src="https://files.catbox.moe/z8mumo.mp3"></audio>
+        </div>
+
+        <div class="phrase-item"><span>❤️</span> <span>هفضل سندك في كل وقت</span></div>
+        <div class="phrase-item"><span>🛡️</span> <span>هكون دايماً أمانك وضحكتك</span></div>
+        <div class="phrase-item"><span>♾️</span> <span>حبنا ملوش نهاية.. وعد</span></div>
+
+        <div style="display:flex; justify-content:space-evenly; margin:30px 0;">
+            <div style="font-size:2.8rem; cursor:pointer;" onclick="openPop('👑', 'انتي ملكة قلبي للأبد 💍', false, 'مش قولتلك هفاجئك خدي بوسة 😂😘')">👑</div>
+            <div style="font-size:2.8rem; cursor:pointer;" onclick="openPop('⭐', 'وجودك بيخلي الدنيا منورة ✨', false, 'لسة في واحدة كمان 😌')">⭐</div>
+            <div style="font-size:2.8rem; cursor:pointer;" onclick="openPop('✉️', 'أنتي اجمل نعمة في حياتي 💕', false, 'شوفي اللي بعده علشان هفاجئك 😂')">✉️</div>
+        </div>
+
+        <div id="gallery">
+            <div class="card"><img src="https://i.ibb.co/F4TyW6Js/IMG-20250218-WA0005.jpg"><div class="card-txt">انتي أحلي حاجة في دنيتي 🌝🫂</div></div>
+            <div class="card"><img src="https://i.ibb.co/60jKzdbn/IMG-20250223-WA0012.jpg"><div class="card-txt">ضحكتك هي حياتي ✨</div></div>
+            <div class="card"><img src="https://i.ibb.co/5WHLqqjb/CONGRATULATION-M-A-insta-sheko-ayaabdelhe-sarahhmohameedd-menna-sarwat-nail-studio-angham.jpg"><div class="card-txt">انتي عالمي الخاص 😉</div></div>
+            <div class="card"><img src="https://i.ibb.co/HpPJZdz7/IMG-20250902-WA0002.jpg"><div class="card-txt">بدوب في عيونك 👀</div></div>
+            <div class="card"><img src="https://i.ibb.co/Gf6SPM4t/IMG-20250615-WA0016.jpg"><div class="card-txt">الحتة الطرية بتاعتي 😂🤍🫂</div></div>
+            <div class="card"><img src="https://i.ibb.co/k2N5fqxM/IMG-20250613-WA0002.jpg"><div class="card-txt">بموت فيكي يا توتة قلبي 💍🤍</div></div>
+        </div>
+
+        <div class="glass-box" style="border: 2px dashed var(--p); margin-bottom: 50px; cursor:pointer;" onclick="openPop('🎁', 'ملكة قلبي♥️👩🏻‍❤️‍👨🏻\n\nحبيبتي توتا.. عايز أقولك إن كل كلمة كتبتها هنا وكل صورة حطيتها هي جزء صغير من اللي جوايا ليكي. إنتي مش بس حبيبتي، إنتي بنتي وصحبتي وأماني هفضل دايماً جنبك، وهيفضل حبنا بيكبر كل يوم عن اللي قبله مش عاوزك تزعلي مني ف يوم من الايام ولا تخلي اي مشكلة تحصل بينا تأثر علي حبنا او علاقتنا ببعض لا دا بالعكس المفروض احنا الاتنين ادينا ف ايدين بعض ضد المشكلة و حبنا لبعض يكبر اكتر و اكتر انا اختارتك و مش عاوز من الدنيا غيرك علشان انتي بالنسبة ليا الدنيا كلها ربنا يخليكي ليا يا أغلى من عمري و يباركلي فيكي و يهديكي ليا و ميحرمنيش منك ابدا . 🤍🫂💍', true, 'خلاص خلصت بحبك 🌝❤️')">
+            <b>في حاجة أخيرة ليكي.. 🎁❤️</b>
+        </div>
+    </div>
+
+    <div id="popOverlay" class="overlay" onclick="hidePop()">
+        <div class="popup" onclick="event.stopPropagation()">
+            <div id="popIcon" style="font-size:4rem; margin-bottom:15px;"></div>
+            <p id="popText" style="white-space: pre-line; line-height: 1.6;"></p>
+            <button class="btn-p" id="popBtn" onclick="hidePop()"></button>
+        </div>
+    </div>
+
+<script>
+    const config = {
+        pass: "17/2/2025",
+        date: "2019-06-08"
+    };
+
+    function checkPass() {
+        const input = document.getElementById('passIn').value;
+        if(input === config.pass) {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('app').classList.remove('hidden');
+            const m = document.getElementById('bgMusic'); m.play().catch(()=>{});
+            setInterval(upTimer, 1000); 
+            startP();
+        } else { 
+            document.getElementById('errorOverlay').classList.add('active');
+        }
+    }
+
+    function hideError() {
+        document.getElementById('errorOverlay').classList.remove('active');
+    }
+
+    function upTimer() {
+        const diff = new Date() - new Date(config.date);
+        document.getElementById('y').innerText = Math.floor(diff / 31536000000);
+        document.getElementById('mo').innerText = Math.floor((diff / 2628000000) % 12);
+        document.getElementById('d').innerText = Math.floor((diff / 86400000) % 30);
+        document.getElementById('h').innerText = Math.floor((diff / 3600000) % 24);
+        document.getElementById('m').innerText = Math.floor((diff / 60000) % 60);
+        document.getElementById('s').innerText = Math.floor((diff / 1000) % 60);
+    }
+
+    function openPop(i, t, c, b) {
+        document.getElementById('popIcon').innerText = i;
+        document.getElementById('popText').innerText = t;
+        document.getElementById('popBtn').innerText = b;
+        document.getElementById('popOverlay').classList.add('active');
+        if(c) confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+    }
+
+    function hidePop() { document.getElementById('popOverlay').classList.remove('active'); }
+    
+    function toggleMusic() { 
+        const m = document.getElementById('bgMusic');
+        if(m.paused) {
+            m.play();
+            document.getElementById('playIcon').className="fas fa-pause";
+        } else {
+            m.pause();
+            document.getElementById('playIcon').className="fas fa-play";
+        }
+    }
+
+    function startP() {
+        setInterval(() => {
+            const p = document.createElement('div'); p.innerHTML = "❤️"; p.className = 'particle';
+            p.style.left = Math.random()*100+"vw"; p.style.fontSize = Math.random()*20+10+"px";
+            document.body.appendChild(p); setTimeout(() => p.remove(), 5000);
+        }, 600);
+    }
+</script>
+</body>
+</html>
